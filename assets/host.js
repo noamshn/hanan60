@@ -82,6 +82,7 @@ async function refreshPlayers(g) {
       d.dataset.id = p.id;
       d.textContent = `${p.emoji} ${p.name}`;
       box.appendChild(d);
+      box.scrollTop = box.scrollHeight;          // the newest guest is always visible
     });
     $('startBtn').disabled = !(g.q_count > 0 && ps.length > 0);
   } catch (e) { console.warn(e); }
@@ -154,7 +155,7 @@ function showPeek(g) {
   const cfg = PEEKS[g.q_id];
   if (!cfg) return;
   peekCfg = cfg;
-  $('qPeek').innerHTML = `<img src="${cfg.src}?v=6" alt="">`;
+  $('qPeek').innerHTML = `<img src="${cfg.src}?v=7" alt="">`;
   $('qPeek').classList.remove('hidden');
   if ((cfg.at === 'answers' || cfg.at === 'card-under') && (cfg.f ?? 0.5) === 0.5) $('qBalloon').style.visibility = 'hidden';   // he takes the balloon's spot
   requestAnimationFrame(placePeek);

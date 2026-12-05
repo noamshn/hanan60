@@ -182,3 +182,5 @@ body.idle { cursor: none; }
 .final-av { position: fixed; left: 3vw; bottom: 3vh; height: min(46vh, 420px); border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transform: rotate(5deg); animation: pop .6s ease-out 2.4s both; }
 @media (max-width: 1100px) { .lobby-av, .final-av { display: none; } .lobby-grid.with-av { grid-template-columns: auto 1fr; } }
 @media (prefers-reduced-motion: reduce) { .peek img, .final-av, .chip, .row, .pod .blk { animation: none; } }
+/* keep the answer tiles clear of the corner action button */
+body.host #s-question, body.host #s-reveal { padding-bottom: 92px; }
