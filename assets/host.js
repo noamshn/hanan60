@@ -155,7 +155,7 @@ function showPeek(g) {
   const cfg = PEEKS[g.q_id];
   if (!cfg) return;
   peekCfg = cfg;
-  $('qPeek').innerHTML = `<img src="${cfg.src}?v=8" alt="">`;
+  $('qPeek').innerHTML = `<img src="${cfg.src}?v=9" alt="">`;
   $('qPeek').classList.remove('hidden');
   if ((cfg.at === 'answers' || cfg.at === 'card-under') && (cfg.f ?? 0.5) === 0.5) $('qBalloon').style.visibility = 'hidden';   // he takes the balloon's spot
   requestAnimationFrame(placePeek);

@@ -186,3 +186,9 @@ body.idle { cursor: none; }
 body.host #s-question, body.host #s-reveal { padding-bottom: 92px; }
 /* podium avatar: never wider than the free space beside the podium */
 .final-av { height: min(40vh, 400px, calc((100vw - 800px) * 0.6)); }
+/* big TVs: use the width and read from across the room (laptops stay as they are - the height limit wins there) */
+.q-text, .q-mid, .answers { width: min(1800px, 94vw); }
+.q-text { font-size: clamp(1.3rem, min(3.4vw, 5.2vh), 4rem); }
+.answer { font-size: clamp(1.05rem, min(2.4vw, 3.6vh), 2.8rem); }
+/* QR: bigger on a TV, smaller on a short laptop screen; crisp when scaled */
+.qr-box img, .qr-box canvas { width: clamp(220px, 38vh, 440px) !important; height: auto !important; image-rendering: pixelated; }
