@@ -61,6 +61,7 @@ async function begin() {
 function onGame(g) {
   game = g;
   stopLoops();
+  hidePeek();
   ({ lobby: renderLobby, question: renderQuestion, reveal: renderReveal, leaderboard: renderBoard, final: renderFinal }[g.phase] || renderLobby)(g);
 }
 
@@ -93,6 +94,55 @@ function renderLobby(g) {
   playersInt = setInterval(() => refreshPlayers(g), 2000);
 }
 
+// ---------- Hanan peeking in (one picture + place per question) ----------
+// Keyed by question id (bday_questions.id). "at" = which edge he peeks over; "f" = position along it (0..1).
+const PEEKS = {
+  14: { src: 'assets/peek/q06-fix.svg', at: 'answers' },   // Q6 "what did dad manage to fix?"
+};
+const PEEK_RATIO = 380 / 250;          // width / height of every peek picture
+let peekCfg = null;
+
+function hidePeek() {
+  peekCfg = null;
+  $('qPeek').classList.add('hidden');
+  $('qPeek').innerHTML = '';
+  $('qBalloon').style.visibility = '';
+}
+
+function placePeek() {
+  if (!peekCfg) return;
+  const p = $('qPeek');
+  const card = $('qText').getBoundingClientRect(), ans = $('qAnswers').getBoundingClientRect();
+  const rect = (id) => $(id).getBoundingClientRect();
+  const band = Math.max(100, ans.top - card.bottom);                 // free space between card and answers
+  const f = peekCfg.f ?? 0.5;
+  let x, y, angle = 0, h;
+  switch (peekCfg.at) {
+    case 'answers':      x = ans.left + ans.width * f;  y = ans.top + 10;    h = Math.min(260, band + 8); break;
+    case 'card':         x = card.left + card.width * f; y = card.top + 10;  h = Math.min(200, Math.max(90, card.top + 4)); break;
+    case 'card-under':   x = card.left + card.width * f; y = card.bottom - 10; angle = 180; h = Math.min(240, band + 8); break;
+    case 'timer':        { const r = rect('qTimer'); x = r.left + r.width / 2; y = r.top + 14; h = Math.min(200, r.top - card.bottom + 20); break; }
+    case 'counter':      { const r = rect('qCounter'); x = r.left + r.width / 2; y = r.top + 14; h = Math.min(200, r.top - card.bottom + 20); break; }
+    case 'top':          x = innerWidth * f; y = 4; angle = 180; h = Math.min(200, Math.max(90, card.top + 30)); break;
+    default:             x = ans.left + ans.width / 2; y = ans.top + 10; h = Math.min(260, band + 8);
+  }
+  h = Math.max(90, h);
+  const w = h * PEEK_RATIO;
+  Object.assign(p.style, { width: `${w}px`, height: `${h}px`, left: `${x - w / 2}px`, top: `${y - h}px`, transform: `rotate(${angle + (peekCfg.tilt || 0)}deg)` });
+}
+
+function showPeek(g) {
+  hidePeek();
+  const cfg = PEEKS[g.q_id];
+  if (!cfg) return;
+  peekCfg = cfg;
+  $('qPeek').innerHTML = `<img src="${cfg.src}?v=4" alt="">`;
+  $('qPeek').classList.remove('hidden');
+  if (cfg.at === 'answers' && (cfg.f ?? 0.5) === 0.5) $('qBalloon').style.visibility = 'hidden';   // he takes the balloon's spot
+  requestAnimationFrame(placePeek);
+}
+window.addEventListener('resize', placePeek);
+
 // ---------- question ----------
 function answerTiles(g, container, opts = {}) {
   container.innerHTML = '';
@@ -112,6 +162,7 @@ function renderQuestion(g) {
   $('qText').textContent = g.q_text;
   $('qAnswered').textContent = '0';
   answerTiles(g, $('qAnswers'));
+  showPeek(g);
   const key = `${g.game_no}:${g.q_index}`;
   const reveal = async () => {          // auto (timer / everyone answered) or the button
     if (revealedKey === key) return;

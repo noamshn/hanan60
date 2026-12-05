@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>🎉 חנן 60 - מסך מארח</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body class="host">
   <div class="host-top hidden" id="topBar">
@@ -45,11 +45,12 @@
     <div class="q-text" id="qText"></div>
     <div class="q-mid">
       <div class="timer" id="qTimer"></div>
-      <div class="balloons">🎈</div>
-      <div class="answered"><b id="qAnswered">0</b>ענו</div>
+      <div class="balloons" id="qBalloon">🎈</div>
+      <div class="answered" id="qCounter"><b id="qAnswered">0</b>ענו</div>
     </div>
     <div class="answers" id="qAnswers"></div>
     <button id="revealNowBtn" class="btn ghost primary">חשוף תשובה עכשיו</button>
+    <div id="qPeek" class="peek hidden"></div>
   </section>
 
   <section id="s-reveal" class="screen hidden" style="justify-content:space-between">
@@ -74,8 +75,8 @@
   <script src="vendor/supabase.js"></script>
   <script src="vendor/qrcode.min.js"></script>
   <script src="vendor/confetti.browser.js"></script>
-  <script src="assets/common.js?v=3"></script>
-  <script src="assets/music.js?v=3"></script>
-  <script src="assets/host.js?v=3"></script>
+  <script src="assets/common.js?v=4"></script>
+  <script src="assets/music.js?v=4"></script>
+  <script src="assets/host.js?v=4"></script>
 </body>
 </html>
