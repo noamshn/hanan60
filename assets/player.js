@@ -109,12 +109,14 @@ function showTimeUp() {
 
 async function answer(choice) {
   const g = game;
+  if (!g || g.phase !== 'question' || localStorage.getItem(ansKey(g))) return;   // question already closed / answered
+  const stillThisQuestion = () => game && game.phase === 'question' && game.q_index === g.q_index && game.game_no === g.game_no;
   document.querySelectorAll('#pAnswers button').forEach((b) => (b.disabled = true));
   localStorage.setItem(ansKey(g), String(choice));
   showSent(choice);
   try {
     const res = await rpc('bday_answer', { p_player: me.id, p_choice: choice });
-    if (res === 'late') showTimeUp();
+    if ((res === 'late' || res === 'closed') && stillThisQuestion()) showTimeUp();
     else if (res === 'unknown') { forgetMe(); onGame(await getGame()); }
   } catch (e) {
     localStorage.removeItem(ansKey(g));     // let them try again

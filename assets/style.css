@@ -50,7 +50,8 @@ input, select, textarea { font-family: inherit; font-size: 1rem; }
 .shape { font-size: 1.2em; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.25)); }
 
 /* ---------- host ---------- */
-.host-top { position: fixed; top: 10px; left: 10px; display: flex; gap: 8px; z-index: 5; }
+.host-top { position: fixed; top: 10px; left: 10px; display: flex; gap: 8px; z-index: 50; }
+body.host .screen { padding-top: 64px; }
 .host-top .btn { font-size: .95rem; padding: 8px 14px; }
 .lobby-grid { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; width: min(1300px, 96vw); }
 .qr-box { background: #fff; padding: 18px; border-radius: 16px; }
