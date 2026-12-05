@@ -140,3 +140,6 @@ body.host .screen { padding-top: 64px; }
   .lobby-grid { grid-template-columns: 1fr; justify-items: center; }
   .answers { grid-template-columns: 1fr; }
 }
+/* admin page is a .screen (centered) - keep its content right-aligned */
+.admin { text-align: right; }
+.admin .q-item .acts { text-align: center; }
