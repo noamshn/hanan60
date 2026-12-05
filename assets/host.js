@@ -96,8 +96,25 @@ function renderLobby(g) {
 
 // ---------- Hanan peeking in (one picture + place per question) ----------
 // Keyed by question id (bday_questions.id). "at" = which edge he peeks over; "f" = position along it (0..1).
+// Pictures come from tools/peek-gen.js. Places: 'answers' (over the answer tiles), 'card' (over the question card),
+// 'card-under' (hanging upside down under the question card); f = 0..1 along that edge; tilt = extra degrees.
+const P = (n) => `assets/peek/${n}.svg`;
 const PEEKS = {
-  14: { src: 'assets/peek/q06-fix.svg', at: 'answers' },   // Q6 "what did dad manage to fix?"
+  9:  { src: P('q01-date'),     at: 'card',       f: 0.5 },
+  10: { src: P('q02-wedding'),  at: 'answers',    f: 0.74 },
+  11: { src: P('q03-kid'),      at: 'card-under', f: 0.3 },
+  12: { src: P('q04-baby'),     at: 'card-under', f: 0.72 },
+  13: { src: P('q05-chef'),     at: 'answers',    f: 0.28 },
+  14: { src: P('q06-fix'),      at: 'answers',    f: 0.5 },
+  15: { src: P('q07-scared'),   at: 'card',       f: 0.35 },
+  16: { src: P('q08-army'),     at: 'card',       f: 0.75 },
+  17: { src: P('q09-music'),    at: 'card-under', f: 0.5 },
+  18: { src: P('q10-passport'), at: 'answers',    f: 0.74, tilt: 8 },
+  19: { src: P('q11-pin'),      at: 'card',       f: 0.5,  tilt: -6 },
+  20: { src: P('q12-snow'),     at: 'card-under', f: 0.3,  tilt: 8 },
+  21: { src: P('q13-curse'),    at: 'answers',    f: 0.28, tilt: -8 },
+  22: { src: P('q14-phone'),    at: 'card',       f: 0.35, tilt: 6 },
+  23: { src: P('q15-trip'),     at: 'answers',    f: 0.5,  tilt: -6 },
 };
 const PEEK_RATIO = 380 / 250;          // width / height of every peek picture
 let peekCfg = null;
@@ -136,9 +153,9 @@ function showPeek(g) {
   const cfg = PEEKS[g.q_id];
   if (!cfg) return;
   peekCfg = cfg;
-  $('qPeek').innerHTML = `<img src="${cfg.src}?v=4" alt="">`;
+  $('qPeek').innerHTML = `<img src="${cfg.src}?v=5" alt="">`;
   $('qPeek').classList.remove('hidden');
-  if (cfg.at === 'answers' && (cfg.f ?? 0.5) === 0.5) $('qBalloon').style.visibility = 'hidden';   // he takes the balloon's spot
+  if ((cfg.at === 'answers' || cfg.at === 'card-under') && (cfg.f ?? 0.5) === 0.5) $('qBalloon').style.visibility = 'hidden';   // he takes the balloon's spot
   requestAnimationFrame(placePeek);
 }
 window.addEventListener('resize', placePeek);
