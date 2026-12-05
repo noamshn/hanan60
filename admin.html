@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎉 חנן 60 - ניהול שאלות</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <section id="s-login" class="screen">
+    <h1 class="title" style="font-size:2.4rem">ניהול שאלות - חנן 60</h1>
+    <input id="pin" class="field" style="max-width:320px" type="password" inputmode="numeric" placeholder="קוד ניהול">
+    <button id="loginBtn" class="btn big">כניסה</button>
+    <div id="loginErr" class="err"></div>
+  </section>
+
+  <section id="s-admin" class="screen hidden" style="display:block;min-height:auto">
+    <div class="admin">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h1>✏️ שאלות על חנן (<span id="qTotal">0</span>)</h1>
+        <div style="display:flex;gap:8px">
+          <a class="btn ghost" href="host.html" style="text-decoration:none">📺 למסך המארח</a>
+          <button class="btn" id="newBtn">+ שאלה חדשה</button>
+        </div>
+      </div>
+
+      <div class="card form hidden" id="formCard">
+        <h2 id="formTitle" style="margin-top:0">שאלה חדשה</h2>
+        <label for="fText">השאלה</label>
+        <textarea id="fText" rows="2" maxlength="300" placeholder="למשל: באיזו שנה חנן התחתן?"></textarea>
+        <label>התשובות (סמנו את הנכונה)</label>
+        <div id="fAnswers"></div>
+        <label for="fTime">זמן למענה</label>
+        <select id="fTime">
+          <option value="10">10 שניות</option><option value="15">15 שניות</option>
+          <option value="20" selected>20 שניות</option><option value="30">30 שניות</option>
+          <option value="45">45 שניות</option><option value="60">60 שניות</option>
+        </select>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn" id="saveBtn" style="background:var(--ok);color:#fff">💾 שמירה</button>
+          <button class="btn ghost" id="cancelBtn" style="color:var(--ink);background:#eee">ביטול</button>
+        </div>
+        <div id="formErr" class="err" style="color:var(--bad)"></div>
+      </div>
+
+      <div id="list" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

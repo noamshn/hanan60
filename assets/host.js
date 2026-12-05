@@ -1,0 +1,236 @@
+// Host page (the big screen). Drives the game; players follow the bday_game row.
+const PIN_KEY = 'bday_pin';
+let pin = sessionStorage.getItem(PIN_KEY);
+let game = null, watcher = null;
+let timerInt = null, statsInt = null, playersInt = null;
+let revealedKey = null;          // "game_no:q_index" already sent to reveal
+let finalShownFor = null;        // game_no whose podium was already animated
+let musicWanted = true;
+let busy = false;
+
+const joinUrl = new URL('./', location.href).href;
+
+function stopLoops() {
+  clearInterval(timerInt); clearInterval(statsInt); clearInterval(playersInt);
+  timerInt = statsInt = playersInt = null;
+}
+
+async function act(fn) {           // run a host action once, then refresh the state
+  if (busy) return;
+  busy = true;
+  try { await fn(); await watcher.force(); }
+  catch (e) {
+    if (String(e.message || '').includes('bad pin')) return logout();
+    alert(friendlyError(e));
+  } finally { busy = false; }
+}
+
+function logout() {
+  sessionStorage.removeItem(PIN_KEY);
+  location.reload();
+}
+
+async function login() {
+  const p = $('pin').value.trim();
+  $('loginErr').textContent = '';
+  $('loginBtn').disabled = true;
+  try {
+    if (await rpc('bday_host_login', { p_pin: p })) {
+      pin = p;
+      sessionStorage.setItem(PIN_KEY, p);
+      startMusic();
+      begin();
+    } else $('loginErr').textContent = 'קוד שגוי';
+  } catch (e) { $('loginErr').textContent = friendlyError(e); }
+  finally { $('loginBtn').disabled = false; }
+}
+
+function startMusic() { if (musicWanted) Music.start(); updateMusicBtn(); }
+function updateMusicBtn() { $('musicBtn').textContent = Music.playing ? '🔊 מוזיקה' : '🔇 מוזיקה'; }
+
+async function begin() {
+  show('s-loading');
+  $('topBar').classList.remove('hidden');
+  await syncClock();
+  $('joinUrl').textContent = joinUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  $('qr').innerHTML = '';
+  new QRCode($('qr'), { text: joinUrl, width: 320, height: 320, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  watcher = watchGame(onGame, 1500);
+}
+
+function onGame(g) {
+  game = g;
+  stopLoops();
+  ({ lobby: renderLobby, question: renderQuestion, reveal: renderReveal, leaderboard: renderBoard, final: renderFinal }[g.phase] || renderLobby)(g);
+}
+
+// ---------- lobby ----------
+async function refreshPlayers(g) {
+  try {
+    const ps = await getPlayers(g.game_no);
+    $('pCount').textContent = ps.length;
+    const box = $('players');
+    const have = new Set([...box.children].map((c) => c.dataset.id));
+    const ids = new Set(ps.map((p) => p.id));
+    [...box.children].forEach((c) => { if (!ids.has(c.dataset.id)) c.remove(); });
+    ps.slice().sort((a, b) => new Date(a.joined_at) - new Date(b.joined_at)).forEach((p) => {
+      if (have.has(p.id)) return;
+      const d = document.createElement('div');
+      d.className = 'chip';
+      d.dataset.id = p.id;
+      d.textContent = `${p.emoji} ${p.name}`;
+      box.appendChild(d);
+    });
+    $('startBtn').disabled = !(g.q_count > 0 && ps.length > 0);
+  } catch (e) { console.warn(e); }
+}
+
+function renderLobby(g) {
+  show('s-lobby');
+  $('players').innerHTML = '';
+  $('lobbyNote').textContent = g.q_count > 0 ? `${g.q_count} שאלות מוכנות` : '⚠️ אין עדיין שאלות - לחצו על "✏️ שאלות" כדי להוסיף';
+  refreshPlayers(g);
+  playersInt = setInterval(() => refreshPlayers(g), 2000);
+}
+
+// ---------- question ----------
+function answerTiles(g, container, opts = {}) {
+  container.innerHTML = '';
+  for (let i = 1; i <= 4; i++) {
+    const d = document.createElement('div');
+    d.className = `answer ${ANSWERS[i].cls}`;
+    if (opts.correct) d.classList.add(i === opts.correct ? 'right' : 'dim');
+    d.innerHTML = `<span class="shape">${ANSWERS[i].shape}</span><span>${esc(g['a' + i])}</span>` +
+      (opts.correct === i ? '<span class="tick">✔</span>' : '');
+    container.appendChild(d);
+  }
+}
+
+function renderQuestion(g) {
+  show('s-question');
+  $('qNum').textContent = `שאלה ${g.q_index + 1} מתוך ${g.q_count}`;
+  $('qText').textContent = g.q_text;
+  $('qAnswered').textContent = '0';
+  answerTiles(g, $('qAnswers'));
+  const key = `${g.game_no}:${g.q_index}`;
+  const reveal = async () => {          // auto (timer / everyone answered) or the button
+    if (revealedKey === key) return;
+    revealedKey = key;
+    try { await rpc('bday_host_reveal', { p_pin: pin }); await watcher.force(); }
+    catch (e) { revealedKey = null; console.warn('reveal failed, will retry', e); }   // next tick tries again
+  };
+  const tick = () => {
+    const s = secondsLeft(g);
+    $('qTimer').textContent = s;
+    $('qTimer').classList.toggle('low', s <= 5);
+    if (s <= 0) reveal();
+  };
+  tick();
+  timerInt = setInterval(tick, 250);
+  const stats = async () => {
+    try {
+      const st = await rpc('bday_host_stats', { p_pin: pin });
+      $('qAnswered').textContent = `${st.answered}/${st.players}`;
+      if (st.players > 0 && st.answered >= st.players) reveal();   // everyone answered
+    } catch (e) { console.warn(e); }
+  };
+  stats();
+  statsInt = setInterval(stats, 1000);
+  $('revealNowBtn').onclick = reveal;
+}
+
+// ---------- reveal ----------
+async function renderReveal(g) {
+  show('s-reveal');
+  $('rText').textContent = g.q_text;
+  answerTiles(g, $('rAnswers'), { correct: g.correct });
+  $('rBars').innerHTML = '';
+  $('toBoardBtn').onclick = () => act(() => rpc('bday_host_phase', { p_pin: pin, p_phase: 'leaderboard' }));
+  try {
+    const st = await rpc('bday_host_stats', { p_pin: pin });
+    const counts = [st.c1, st.c2, st.c3, st.c4];
+    const max = Math.max(1, ...counts);
+    counts.forEach((c, k) => {
+      const i = k + 1;
+      const bar = document.createElement('div');
+      bar.className = 'bar' + (i === g.correct ? '' : ' dim');
+      bar.innerHTML = `<span>${c}${i === g.correct ? ' ✔' : ''}</span><div class="fill ${ANSWERS[i].cls}" style="height:0"></div><span class="shape">${ANSWERS[i].shape}</span>`;
+      $('rBars').appendChild(bar);
+      requestAnimationFrame(() => { bar.querySelector('.fill').style.height = `${Math.round((c / max) * 22)}vh`; });
+    });
+  } catch (e) { console.warn(e); }
+}
+
+// ---------- leaderboard ----------
+async function renderBoard(g) {
+  show('s-board');
+  const last = g.q_index + 1 >= g.q_count;
+  $('nextBtn').textContent = last ? '🏆 לפודיום!' : 'שאלה הבאה ➜';
+  $('nextBtn').onclick = () => act(() => last
+    ? rpc('bday_host_phase', { p_pin: pin, p_phase: 'final' })
+    : rpc('bday_host_question', { p_pin: pin, p_index: g.q_index + 1 }));
+  try {
+    const ps = await getPlayers(g.game_no);
+    $('board').innerHTML = ps.slice(0, 5).map((p, i) =>
+      `<div class="row" style="animation-delay:${i * 0.12}s"><span class="rk">${i + 1}</span><span>${esc(p.emoji)} ${esc(p.name)}</span>` +
+      `<span class="sc">${p.score}${p.last_points ? ` <small style="color:#26890c">(+${p.last_points})</small>` : ''}</span></div>`).join('');
+  } catch (e) { console.warn(e); }
+}
+
+// ---------- final ----------
+function confettiShow(seconds) {
+  if (!window.confetti) return;
+  const end = Date.now() + seconds * 1000;
+  (function frame() {
+    confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0 } });
+    confetti({ particleCount: 6, angle: 120, spread: 70, origin: { x: 1 } });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+
+function playBirthday() {
+  const wasPlaying = Music.playing;
+  Music.stop();
+  const len = Music.happyBirthday();
+  setTimeout(() => { if (wasPlaying && musicWanted) Music.start(); updateMusicBtn(); }, len * 1000 + 300);
+  updateMusicBtn();
+}
+
+async function renderFinal(g) {
+  show('s-final');
+  try {
+    const ps = await getPlayers(g.game_no);
+    const order = [1, 0, 2];          // 2nd, 1st, 3rd (right-to-left reads 1st in the middle)
+    $('podium').innerHTML = order.filter((i) => ps[i]).map((i) => {
+      const p = ps[i];
+      return `<div class="pod p${i + 1}"><div class="emo">${esc(p.emoji)}</div><div class="who">${esc(p.name)}</div>` +
+             `<div class="pts">${p.score} נק'</div><div class="blk">${i + 1}</div></div>`;
+    }).join('');
+  } catch (e) { console.warn(e); }
+  if (finalShownFor !== g.game_no) {
+    finalShownFor = g.game_no;
+    setTimeout(() => { confettiShow(9); playBirthday(); }, 1800);
+  }
+}
+
+// ---------- wiring ----------
+$('loginBtn').onclick = login;
+$('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+$('startBtn').onclick = () => { startMusic(); act(() => rpc('bday_host_question', { p_pin: pin, p_index: 0 })); };
+$('musicBtn').onclick = () => { musicWanted = !Music.playing; Music.toggle(); updateMusicBtn(); };
+$('fsBtn').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+$('hbBtn').onclick = () => { confettiShow(4); playBirthday(); };
+$('resetBtn').onclick = () => {
+  if (confirm('להתחיל משחק חדש? כל המשתתפים יצטרכו להצטרף מחדש.')) act(() => rpc('bday_host_reset', { p_pin: pin }));
+};
+// Enter / space / arrow-left (clicker) = the main button on screen.
+document.addEventListener('keydown', (e) => {
+  if (!pin || e.target.tagName === 'INPUT') return;
+  if (!['Enter', ' ', 'ArrowLeft', 'PageDown'].includes(e.key)) return;
+  const btn = [...document.querySelectorAll('.screen:not(.hidden) .primary')].find((b) => !b.disabled);
+  if (btn) { e.preventDefault(); btn.click(); }
+});
+// Any first click on the page may start the music (browsers block sound until a click).
+document.addEventListener('click', () => { if (pin && musicWanted && !Music.playing) { Music.start(); updateMusicBtn(); } }, { once: true });
+
+if (pin) begin(); else show('s-login');

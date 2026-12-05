@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎉 חנן 60 - מסך מארח</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="host-top hidden" id="topBar">
+    <button class="btn ghost" id="musicBtn">🔊 מוזיקה</button>
+    <button class="btn ghost" id="fsBtn">⛶ מסך מלא</button>
+    <a class="btn ghost" href="admin.html" target="_blank" style="text-decoration:none">✏️ שאלות</a>
+    <button class="btn ghost" id="resetBtn">↺ משחק חדש</button>
+  </div>
+
+  <section id="s-login" class="screen">
+    <div class="balloons">🎈🎂🎈</div>
+    <h1 class="title">חנן 60 - מסך מארח</h1>
+    <input id="pin" class="field" style="max-width:320px" type="password" inputmode="numeric" placeholder="קוד מארח">
+    <button id="loginBtn" class="btn big">כניסה</button>
+    <div id="loginErr" class="err"></div>
+  </section>
+
+  <section id="s-loading" class="screen hidden"><div class="spinner"></div></section>
+
+  <section id="s-lobby" class="screen hidden">
+    <h1 class="title">🎉 יום הולדת 60 לחנן! 🎉</h1>
+    <div class="lobby-grid">
+      <div class="qr-box"><div id="qr"></div></div>
+      <div style="display:flex;flex-direction:column;gap:16px;align-items:center">
+        <p class="subtitle">סרקו את הקוד עם המצלמה של הטלפון כדי להצטרף</p>
+        <div class="join-url" id="joinUrl"></div>
+        <div class="count-pill"><span id="pCount">0</span> משתתפים</div>
+        <div class="players" id="players"></div>
+      </div>
+    </div>
+    <div id="lobbyNote" class="subtitle" style="font-size:1.1rem"></div>
+    <button id="startBtn" class="btn big primary">התחל משחק ▶</button>
+  </section>
+
+  <section id="s-question" class="screen hidden" style="justify-content:space-between">
+    <div class="q-head"><span id="qNum"></span><span>🎂 חנן 60</span></div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-mid">
+      <div class="timer" id="qTimer"></div>
+      <div class="balloons">🎈</div>
+      <div class="answered"><b id="qAnswered">0</b>ענו</div>
+    </div>
+    <div class="answers" id="qAnswers"></div>
+    <button id="revealNowBtn" class="btn ghost primary">חשוף תשובה עכשיו</button>
+  </section>
+
+  <section id="s-reveal" class="screen hidden" style="justify-content:space-between">
+    <div class="q-text" id="rText"></div>
+    <div class="bars" id="rBars"></div>
+    <div class="answers" id="rAnswers"></div>
+    <button id="toBoardBtn" class="btn big primary">הבא ➜</button>
+  </section>
+
+  <section id="s-board" class="screen hidden">
+    <h1 class="title">🏆 טבלת המובילים</h1>
+    <div class="board" id="board"></div>
+    <button id="nextBtn" class="btn big primary"></button>
+  </section>
+
+  <section id="s-final" class="screen hidden">
+    <h1 class="title">🎂 מזל טוב חנן! 60! 🎂</h1>
+    <div class="podium" id="podium"></div>
+    <button id="hbBtn" class="btn ghost">🎵 Happy Birthday שוב</button>
+  </section>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="vendor/confetti.browser.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/music.js"></script>
+  <script src="assets/host.js"></script>
+</body>
+</html>

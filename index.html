@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#46178f">
+  <title>🎉 חנן 60 - הצטרפות למשחק</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="phone">
+    <section id="s-loading" class="screen"><div class="spinner"></div><p class="subtitle">מתחבר...</p></section>
+
+    <section id="s-join" class="screen hidden">
+      <div class="balloons">🎈🎂🎈</div>
+      <h1 class="title">חנן 60</h1>
+      <p class="subtitle">איך קוראים לך?</p>
+      <input id="name" class="field" maxlength="24" placeholder="השם שלך" autocomplete="off">
+      <p class="subtitle" style="font-size:1.1rem">בחרו אימוג'י</p>
+      <div id="emojis" class="emojis"></div>
+      <button id="joinBtn" class="btn big">יאללה, נכנסים! 🎉</button>
+      <div id="joinErr" class="err"></div>
+    </section>
+
+    <section id="s-wait" class="screen hidden">
+      <div class="me"><span class="emo" id="wEmo"></span><span id="wName"></span></div>
+      <h2 class="title" style="font-size:2rem">אתם בפנים! 🥳</h2>
+      <p class="subtitle">תסתכלו על המסך הגדול, המשחק מתחיל עוד רגע</p>
+      <div class="spinner"></div>
+    </section>
+
+    <section id="s-q" class="screen hidden" style="justify-content:flex-start">
+      <div class="p-head"><span id="pNum"></span><span>⏱ <span id="pTimer"></span></span></div>
+      <div class="p-q" id="pText"></div>
+      <div class="p-answers" id="pAnswers"></div>
+      <div id="qErr" class="err"></div>
+    </section>
+
+    <section id="s-sent" class="screen hidden">
+      <div class="balloons" id="sentShape"></div>
+      <h2 class="title" style="font-size:2rem" id="sentTitle">התשובה נשלחה!</h2>
+      <p class="subtitle" id="sentSub">מחכים לשאר...</p>
+      <div class="spinner"></div>
+    </section>
+
+    <section id="s-result" class="screen hidden">
+      <div class="result" id="rBox"><span class="big" id="rTitle"></span><span class="pts" id="rPts"></span></div>
+      <p class="subtitle" id="rCorrect"></p>
+      <div class="rank" id="rRank"></div>
+      <div class="me" style="font-size:1.2rem"><span id="rMe"></span></div>
+    </section>
+
+    <section id="s-final" class="screen hidden">
+      <div class="balloons" id="fMedal">🏆</div>
+      <h1 class="title" style="font-size:2.4rem" id="fTitle"></h1>
+      <div class="rank" id="fRank"></div>
+      <p class="subtitle">מזל טוב לחנן! 🎂🎉</p>
+    </section>
+
+    <section id="s-over" class="screen hidden">
+      <div class="balloons">🎂</div>
+      <h1 class="title" style="font-size:2.2rem">המשחק הסתיים</h1>
+      <p class="subtitle">מזל טוב לחנן! 🎉</p>
+    </section>
+  </div>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="vendor/confetti.browser.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/player.js"></script>
+</body>
+</html>
