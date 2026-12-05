@@ -89,3 +89,16 @@ function friendlyError(e) {
   if (m.includes('Failed to fetch') || m.includes('NetworkError')) return 'אין חיבור לאינטרנט, נסו שוב';
   return 'משהו השתבש, נסו שוב';
 }
+
+// Keep the screen on (TV / laptop / phones) while the page is open. Browsers drop the lock when the
+// page is hidden, so it is asked again when the page comes back. Silently does nothing where unsupported.
+let wakeLock = null;
+async function keepAwake() {
+  try {
+    if (!('wakeLock' in navigator) || document.hidden) return;
+    if (wakeLock && !wakeLock.released) return;
+    wakeLock = await navigator.wakeLock.request('screen');
+  } catch (e) { /* not allowed yet (needs a tap on some phones) - retried on the next tap */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+document.addEventListener('click', () => keepAwake(), { passive: true });

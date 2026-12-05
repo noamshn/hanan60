@@ -113,6 +113,7 @@ async function answer(choice) {
   const stillThisQuestion = () => game && game.phase === 'question' && game.q_index === g.q_index && game.game_no === g.game_no;
   document.querySelectorAll('#pAnswers button').forEach((b) => (b.disabled = true));
   localStorage.setItem(ansKey(g), String(choice));
+  try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* no vibration */ }
   showSent(choice);
   try {
     const res = await rpc('bday_answer', { p_player: me.id, p_choice: choice });
@@ -148,6 +149,10 @@ async function renderResult(g) {
       box.className = 'result bad';
       $('rTitle').textContent = '✘ לא הפעם';
       $('rPts').textContent = '+0';
+    } else if (g.started_at && new Date(p.joined_at) > new Date(g.started_at)) {
+      box.className = 'result none';                 // joined in the middle of this question
+      $('rTitle').textContent = '🎉 ברוכים הבאים!';
+      $('rPts').textContent = '';
     } else {
       box.className = 'result none';
       $('rTitle').textContent = '⏰ לא ענית';
@@ -185,6 +190,8 @@ async function renderFinal(g) {
 $('joinBtn').onclick = join;
 $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
 buildEmojis();
-syncClock().then(() => { watcher = watchGame(onGame); });
+syncClock();                       // in the background: the timer corrects itself once it is done
+watcher = watchGame(onGame);
+keepAwake();                       // keep the phone screen on between questions
 // Come back from the background (phone screen off) -> refresh at once.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && watcher) watcher.force(); });

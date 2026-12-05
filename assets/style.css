@@ -149,3 +149,36 @@ body.host .screen { padding-top: 64px; }
 .peek { position: fixed; z-index: 4; pointer-events: none; overflow: hidden; transform-origin: 50% 100%; }
 .peek img { display: block; width: 100%; height: 100%; animation: peekUp .9s cubic-bezier(.25, 1.45, .5, 1) .6s both; }
 @keyframes peekUp { from { transform: translateY(105%); } to { transform: translateY(0); } }
+
+/* ---------- 2026-12-05 polish: fit laptop screens (768px high), cleaner TV ---------- */
+/* Sizes follow the screen HEIGHT too, so a 1366x768 laptop shows everything without scrolling. */
+body.host .screen { padding-top: 56px; gap: 1.6vh; }
+.q-head { font-size: clamp(1rem, 2.6vh, 1.4rem); }
+.q-text { font-size: clamp(1.3rem, min(3.4vw, 5.2vh), 3.2rem); padding: max(10px, 1.8vh) 22px; }
+.timer { width: clamp(78px, 14vh, 130px); height: clamp(78px, 14vh, 130px); font-size: clamp(2rem, 6vh, 3.4rem); }
+.answered b { font-size: clamp(2rem, 6vh, 3rem); }
+.answer { min-height: 11vh; padding: max(8px, 1.2vh) 22px; font-size: clamp(1.05rem, min(2.4vw, 3.6vh), 2.3rem); }
+.bars { height: 20vh; }
+.bar { font-size: clamp(1.2rem, 3.4vh, 1.8rem); }
+/* wrong answers fade to grey instead of a muddy tint on the purple */
+.answer.dim { opacity: .4; filter: grayscale(.8); }
+.bar.dim { opacity: .45; filter: grayscale(.8); }
+/* host action buttons sit in the bottom-left corner (the "forward" side in Hebrew), outside the layout */
+.fab { position: fixed; left: 18px; bottom: 18px; z-index: 20; }
+/* leaderboard & podium a bit shorter */
+.row { padding: max(8px, 1.4vh) 20px; font-size: clamp(1.2rem, 3.6vh, 1.7rem); }
+.pod .emo { font-size: clamp(2.4rem, 7vh, 5rem); }
+.pod.p1 .blk { height: 27vh; } .pod.p2 .blk { height: 19vh; } .pod.p3 .blk { height: 13vh; }
+.players { max-height: 32vh; }
+/* +123 points: keep the plus sign on the left of the number */
+.result .pts, .plus { direction: ltr; unicode-bidi: isolate; }
+/* TV: the control bar and the mouse pointer disappear when the mouse is still */
+.host-top { transition: opacity .4s; }
+body.idle .host-top { opacity: 0; pointer-events: none; }
+body.idle { cursor: none; }
+/* Hanan's 👌 avatar in the lobby and on the podium */
+.lobby-grid.with-av { grid-template-columns: auto 1fr auto; }
+.lobby-av { height: min(42vh, 380px); border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transform: rotate(-4deg); }
+.final-av { position: fixed; left: 3vw; bottom: 3vh; height: min(46vh, 420px); border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transform: rotate(5deg); animation: pop .6s ease-out 2.4s both; }
+@media (max-width: 1100px) { .lobby-av, .final-av { display: none; } .lobby-grid.with-av { grid-template-columns: auto 1fr; } }
+@media (prefers-reduced-motion: reduce) { .peek img, .final-av, .chip, .row, .pod .blk { animation: none; } }

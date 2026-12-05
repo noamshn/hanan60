@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>🎉 חנן 60 - מסך מארח</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body class="host">
   <div class="host-top hidden" id="topBar">
@@ -27,7 +27,7 @@
 
   <section id="s-lobby" class="screen hidden">
     <h1 class="title">🎉 יום הולדת 60 לחנן! 🎉</h1>
-    <div class="lobby-grid">
+    <div class="lobby-grid with-av">
       <div class="qr-box"><div id="qr"></div></div>
       <div style="display:flex;flex-direction:column;gap:16px;align-items:center">
         <p class="subtitle">סרקו את הקוד עם המצלמה של הטלפון כדי להצטרף</p>
@@ -35,6 +35,7 @@
         <div class="count-pill"><span id="pCount">0</span> משתתפים</div>
         <div class="players" id="players"></div>
       </div>
+      <img class="lobby-av" src="assets/hanan-avatar.svg?v=6" alt="חנן">
     </div>
     <div id="lobbyNote" class="subtitle" style="font-size:1.1rem"></div>
     <button id="startBtn" class="btn big primary">התחל משחק ▶</button>
@@ -49,7 +50,7 @@
       <div class="answered" id="qCounter"><b id="qAnswered">0</b>ענו</div>
     </div>
     <div class="answers" id="qAnswers"></div>
-    <button id="revealNowBtn" class="btn ghost primary">חשוף תשובה עכשיו</button>
+    <button id="revealNowBtn" class="btn ghost primary fab">חשוף תשובה עכשיו</button>
     <div id="qPeek" class="peek hidden"></div>
   </section>
 
@@ -57,7 +58,7 @@
     <div class="q-text" id="rText"></div>
     <div class="bars" id="rBars"></div>
     <div class="answers" id="rAnswers"></div>
-    <button id="toBoardBtn" class="btn big primary">הבא ➜</button>
+    <button id="toBoardBtn" class="btn big primary fab">הבא ←</button>
   </section>
 
   <section id="s-board" class="screen hidden">
@@ -70,13 +71,14 @@
     <h1 class="title">🎂 מזל טוב חנן! 60! 🎂</h1>
     <div class="podium" id="podium"></div>
     <button id="hbBtn" class="btn ghost">🎵 Happy Birthday שוב</button>
+    <img class="final-av" src="assets/hanan-avatar.svg?v=6" alt="חנן">
   </section>
 
   <script src="vendor/supabase.js"></script>
   <script src="vendor/qrcode.min.js"></script>
   <script src="vendor/confetti.browser.js"></script>
-  <script src="assets/common.js?v=5"></script>
-  <script src="assets/music.js?v=5"></script>
-  <script src="assets/host.js?v=5"></script>
+  <script src="assets/common.js?v=6"></script>
+  <script src="assets/music.js?v=6"></script>
+  <script src="assets/host.js?v=6"></script>
 </body>
 </html>

@@ -51,7 +51,8 @@ function updateMusicBtn() { $('musicBtn').textContent = Music.playing ? '🔊 מ
 async function begin() {
   show('s-loading');
   $('topBar').classList.remove('hidden');
-  await syncClock();
+  syncClock();            // in the background: the timer corrects itself once it is done
+  keepAwake();            // the TV / laptop must not go to sleep mid-game
   $('joinUrl').textContent = joinUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
   $('qr').innerHTML = '';
   new QRCode($('qr'), { text: joinUrl, width: 320, height: 320, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
@@ -153,7 +154,7 @@ function showPeek(g) {
   const cfg = PEEKS[g.q_id];
   if (!cfg) return;
   peekCfg = cfg;
-  $('qPeek').innerHTML = `<img src="${cfg.src}?v=5" alt="">`;
+  $('qPeek').innerHTML = `<img src="${cfg.src}?v=6" alt="">`;
   $('qPeek').classList.remove('hidden');
   if ((cfg.at === 'answers' || cfg.at === 'card-under') && (cfg.f ?? 0.5) === 0.5) $('qBalloon').style.visibility = 'hidden';   // he takes the balloon's spot
   requestAnimationFrame(placePeek);
@@ -224,7 +225,7 @@ async function renderReveal(g) {
       bar.className = 'bar' + (i === g.correct ? '' : ' dim');
       bar.innerHTML = `<span>${c}${i === g.correct ? ' ✔' : ''}</span><div class="fill ${ANSWERS[i].cls}" style="height:0"></div><span class="shape">${ANSWERS[i].shape}</span>`;
       $('rBars').appendChild(bar);
-      requestAnimationFrame(() => { bar.querySelector('.fill').style.height = `${Math.round((c / max) * 22)}vh`; });
+      requestAnimationFrame(() => { bar.querySelector('.fill').style.height = `${Math.round((c / max) * 16)}vh`; });
     });
   } catch (e) { console.warn(e); }
 }
@@ -233,7 +234,7 @@ async function renderReveal(g) {
 async function renderBoard(g) {
   show('s-board');
   const last = g.q_index + 1 >= g.q_count;
-  $('nextBtn').textContent = last ? '🏆 לפודיום!' : 'שאלה הבאה ➜';
+  $('nextBtn').textContent = last ? '🏆 לפודיום!' : 'שאלה הבאה ←';
   $('nextBtn').onclick = () => act(() => last
     ? rpc('bday_host_phase', { p_pin: pin, p_phase: 'final' })
     : rpc('bday_host_question', { p_pin: pin, p_index: g.q_index + 1 }));
@@ -241,7 +242,7 @@ async function renderBoard(g) {
     const ps = await getPlayers(g.game_no);
     $('board').innerHTML = ps.slice(0, 5).map((p, i) =>
       `<div class="row" style="animation-delay:${i * 0.12}s"><span class="rk">${i + 1}</span><span>${esc(p.emoji)} ${esc(p.name)}</span>` +
-      `<span class="sc">${p.score}${p.last_points ? ` <small style="color:#26890c">(+${p.last_points})</small>` : ''}</span></div>`).join('');
+      `<span class="sc">${p.score}${p.last_points ? ` <small style="color:#26890c">(<bdi class="plus">+${p.last_points}</bdi>)</small>` : ''}</span></div>`).join('');
   } catch (e) { console.warn(e); }
 }
 
@@ -300,5 +301,14 @@ document.addEventListener('keydown', (e) => {
 });
 // Any first click on the page may start the music (browsers block sound until a click).
 document.addEventListener('click', () => { if (pin && musicWanted && !Music.playing) { Music.start(); updateMusicBtn(); } }, { once: true });
+// TV: hide the control bar and the pointer after 3 s without mouse movement; any movement brings them back.
+let idleTimer = null;
+function wake() {
+  document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (pin) document.body.classList.add('idle'); }, 3000);
+}
+['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach((ev) => document.addEventListener(ev, wake, { passive: true }));
+wake();
 
 if (pin) begin(); else show('s-login');
