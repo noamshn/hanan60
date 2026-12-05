@@ -184,3 +184,5 @@ body.idle { cursor: none; }
 @media (prefers-reduced-motion: reduce) { .peek img, .final-av, .chip, .row, .pod .blk { animation: none; } }
 /* keep the answer tiles clear of the corner action button */
 body.host #s-question, body.host #s-reveal { padding-bottom: 92px; }
+/* podium avatar: never wider than the free space beside the podium */
+.final-av { height: min(40vh, 400px, calc((100vw - 800px) * 0.6)); }
